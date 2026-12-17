@@ -1,0 +1,45 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+secrets.h
+!secrets.h.example
+
+# Python environments & caches
+.venv/
+venv/
+myvenv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node / JS
+node_modules/
+
+# Model weights & large binary media
+*.pt
+*.pth
+*.onnx
+*.pb
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wav
+*.mp3
+
+# Datasets
+datasets/
+images/
+labels/
+downsampled/
+labels_cleaned/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

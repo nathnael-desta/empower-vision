@@ -1,0 +1,20 @@
+path:  # dataset root dir
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: person
+  1: car
+  2: tree
+  3: bike
+  4: step
+  5: pole
+  6: bollards
+  7: hole
+  8: motorbike
+  9: fire hydrant
+  10: bik
+  11: rock
+  12: chair
+

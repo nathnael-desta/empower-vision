@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32-CAM Viewer</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; text-align: center; padding: 16px; }
+      .controls { margin-bottom: 12px; }
+      input { width: 320px; padding: 6px 10px; }
+      button { padding: 6px 12px; }
+      img { max-width: 850px; width: 100%; display: inline-block; border: 1px solid #ccc; }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <input id="urlInput" type="text" placeholder="http://<ESP32_CAM_IP>/cam-hi.jpg">
+      <button onclick="applyUrl()">Connect</button>
+    </div>
+    <img id="cam" alt="ESP32-CAM stream">
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      let camUrl = params.get('url') || 'http://192.168.16.200/cam-hi.jpg';
+      const input = document.getElementById('urlInput');
+      const img = document.getElementById('cam');
+      input.value = camUrl;
+
+      function applyUrl() {
+        camUrl = input.value.trim();
+      }
+
+      function update() {
+        img.src = camUrl + (camUrl.includes('?') ? '&' : '?') + Date.now();
+        setTimeout(update, 100);
+      }
+      update();
+    </script>
+  </body>
+</html>
