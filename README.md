@@ -1,6 +1,6 @@
 # Empower Vision
 
-**An edge-to-cloud assistive vision wearable for visually impaired pedestrians, pairing an ESP32-CAM OV2640 stream with YOLO obstacle detection, five-region monocular distance estimation, WebSocket audio navigation cues, and an ESP32 tilt/button Twilio emergency alert unit.**
+**An edge-to-cloud assistive vision and wearable safety system for visually impaired pedestrians, pairing an ESP32-CAM OV2640 stream with YOLO obstacle detection, five-region monocular distance estimation, WebSocket audio navigation cues, an Arduino Nano dual-ultrasonic haptic jacket, and an ESP32 cane tilt/SOS Twilio alert unit.**
 
 <p align="center">
   <img src="docs/assets/demo-ethiopian-sidewalk.gif" alt="Real-time 5-region sidewalk obstacle detection and navigation cue demo" width="58%" />
@@ -17,7 +17,8 @@ Standard white canes detect ground-level obstacles only within arm's reach and c
 2. **Monocular Pinhole Distance Estimation:** Rather than adding stereo cameras or depth sensors, object distance is estimated from bounding-box pixel height using known average object heights $H_a$ (e.g., `person: 1.7m`, `car: 1.5m`, `pole: 2.0m`, `bollards: 0.9m`, `step: 0.25m`), calibrated focal length ($f = 800\text{ px}$), and a scale factor:
    $$\text{distance} = \frac{f \times H_a}{h_{\text{bbox}} \times \text{calibration\_factor}}$$
    For uncalibrated classes occupying at least two-thirds of the frame height (`h_bbox >= frame_height / 1.5`), a conservative `2.0 m` proximity fallback triggers an avoidance cue.
-3. **Wearable Tilt & Panic Emergency Fallback:** A separate ESP32 DevKit node monitors a tilt switch (`GPIO 27`) and a manual panic button (`GPIO 13`). Sustained tilt triggers a local warning indicator after `3 s` (`GPIO 12`) and an escalated alert after `15 s` (`GPIO 14`), broadcasting a trigger over WebSocket so the FastAPI backend dispatches a Twilio SMS (with location payload) and automated voice call via `POST /emergency`.
+3. **Wearable Haptic Jacket (Close-Range Ultrasonic Avoidance):** An Arduino Nano polls left (`D3`/`D4`) and right (`D9`/`D10`) HC-SR04 ultrasonic sensors independently of network connectivity and modulates dual 3V vibration motors (`D5`/`D11` PWM through `1kΩ` base resistors, `2N2222` NPN low-side drivers, and `1N4007` flyback diodes) whenever obstacles enter `<= 30 cm`.
+4. **Smart Walking Stick (Tilt & SOS Emergency Fallback):** An ESP32-WROOM-32 node monitors an `SW-520D` tilt switch (`GPIO 21` on cane mount; `GPIO 27` on early bench build) and a manual SOS push button (`GPIO 13` with `10kΩ` pull-down). Sustained tilt activates local piezo buzzer/LED alerts (`GPIO 12` / `GPIO 14`) and broadcasts a WebSocket trigger so the FastAPI backend dispatches a Twilio SMS (with location payload) and automated voice call via `POST /emergency`.
 
 ---
 
@@ -25,9 +26,10 @@ Standard white canes detect ground-level obstacles only within arm's reach and c
 
 ```mermaid
 flowchart LR
-    subgraph Wearable["Wearable Hardware (ESP32)"]
+    subgraph Wearable["Wearable Hardware (ESP32 & Arduino)"]
         CAM["ESP32-CAM (OV2640)<br/>HTTP JPEG /cam-hi.jpg (800x600)"]
-        TILT["Wearable ESP32 (tiltcheck)<br/>Tilt GPIO 27 + Panic GPIO 13<br/>Immediate/Delayed LEDs"]
+        TILT["Smart Walking Stick (ESP32)<br/>SW-520D Tilt (GPIO 21) + SOS (GPIO 13)<br/>Piezo Buzzer (GPIO 12) + LED (GPIO 14)"]
+        HAPTIC["Wearable Haptic Jacket (Arduino Nano)<br/>Dual HC-SR04 (D3/D4, D9/D10)<br/>PWM Motors via 2N2222 + 1N4007 (D5, D11)"]
     end
 
     subgraph Backend["FastAPI Inference & Alert Server"]
@@ -38,26 +40,42 @@ flowchart LR
 
     subgraph Output["User Feedback & Caregiver Alerts"]
         TTS["Audio Navigation Prompts<br/>(Client / Desktop pyttsx3 TTS)"]
+        VIB["Directional Shoulder Haptics<br/>(Offline Close-Range Vibration)"]
         TW["Twilio REST API<br/>Emergency SMS + Voice Call"]
     end
 
     CAM -- "Wi-Fi HTTP JPEG frames" --> API
     API --> WS
     WS -- "Real-time spoken cues" --> TTS
+    HAPTIC -- "Direct PWM <= 30 cm" --> VIB
     TILT -- "WebSocket / Tilt & Button trigger" --> EM
     EM -- "TWILIO_ACCOUNT_SID / AUTH_TOKEN" --> TW
 ```
 
 ---
 
-## Hardware Prototype & Field Demos
+## Hardware Prototype & Circuit Schematics
 
-### Wearable & Bench Electronics
+### Wearable & Cane Prototypes
 
-| Full Bench Prototype | ESP32-CAM OV2640 + MB102 Supply | ESP32 DevKit Alert Circuit |
+| Cane-Mounted Walking Stick | ESP32-CAM OV2640 + MB102 Supply | Bench Prototype & Alert Circuit |
 | :---: | :---: | :---: |
-| <img src="docs/assets/hardware-bench-setup.jpg" alt="ESP32-CAM, breadboard LEDs/button, and ESP32 DevKit powered via USB/power bank" width="280"/> | <img src="docs/assets/hardware-esp32-cam.jpg" alt="Close-up of AI-Thinker ESP32-CAM OV2640 mounted on MB102 3.3V/5V breadboard power module" width="280"/> | <img src="docs/assets/hardware-wearable-alert.jpg" alt="ESP32 DevKit wired to piezo buzzer, tactile panic button, and red/green status LEDs" width="280"/> |
-| *ESP32-CAM stream node, breadboard alert indicators, and wearable ESP32 DevKit* | *AI-Thinker ESP32-CAM (`OV2640`) with MB102 regulated breadboard power* | *Wearable ESP32 DevKit (`tiltcheck`) with tactile panic button, buzzer, and LEDs* |
+| <img src="docs/assets/hardware-walking-stick.jpg" alt="Cane-mounted ESP32-WROOM-32, MB102 5V supply, 9V battery, buzzer, LED, SOS button, and SW-520D tilt switch" width="280"/> | <img src="docs/assets/hardware-esp32-cam.jpg" alt="Close-up of AI-Thinker ESP32-CAM OV2640 mounted on MB102 3.3V/5V breadboard power module" width="280"/> | <img src="docs/assets/hardware-wearable-alert.jpg" alt="Bench ESP32 DevKit wired to piezo buzzer, tactile panic button, and red/green status LEDs" width="280"/> |
+| *Cane-mounted Smart Walking Stick (`SW-520D` tilt, buzzer, SOS button, `MB102` + `9V`)* | *AI-Thinker ESP32-CAM (`OV2640`) with MB102 regulated breadboard power* | *Bench ESP32 DevKit alert circuit (`GPIO 12/14/13`, buzzer & button)* |
+
+### Hardware vs. Cirkit Designer Schematics
+
+All three subsystems were modeled in Cirkit Designer to match the physical breadboard prototypes cleanly with orthogonal 90° wire routing, color-coded rails (`Red` = 5V/3.3V, `Black` = GND, `Blue/Green/Yellow/Orange` = signals), and editable [`.ckt` project files](hardware/schematics/README.md).
+
+<p align="center">
+  <img src="docs/assets/hardware-vs-schematic-montage.png" alt="Side-by-side comparison of physical prototypes and Cirkit Designer schematics across all three Empower Vision subsystems" width="96%" />
+</p>
+
+| Subsystem | High-Resolution Schematic | Key Connections & Engineering Notes | Interactive CAD & Source |
+| :--- | :---: | :--- | :--- |
+| **1. Smart Walking Stick**<br/>*(Fall & SOS Unit)* | <img src="docs/assets/smart_walking_stick_schematic.png" alt="Smart Walking Stick ESP32 Cirkit Designer Schematic" width="420"/> | **Power:** `9V` battery -> `MB102` (`5V`) -> `ESP32 VIN`/`GND`.<br/>**Inputs:** `SW-520D` tilt switch -> `GPIO 21` (`INPUT_PULLUP`) & `GND`; SOS button -> `3.3V` & `GPIO 13` (`10kΩ` pull-down).<br/>**Outputs:** Piezo buzzer -> `GPIO 12`; Status LED + `220Ω` -> **`GPIO 14`** (avoids `GPIO 12`/`MTDI` boot-strapping conflict). | [Cirkit Project](https://app.cirkitdesigner.com/project/6cfd0a65-0a0e-4b1e-83fc-c6dafee31698)<br/>[`smart_walking_stick.ckt`](hardware/schematics/smart_walking_stick.ckt) |
+| **2. Wearable Haptic Jacket**<br/>*(Obstacle Avoidance)* | <img src="docs/assets/wearable_jacket_schematic.png" alt="Wearable Haptic Jacket Arduino Nano Cirkit Designer Schematic" width="420"/> | **Left HC-SR04:** `TRIG -> D3`, `ECHO -> D4`.<br/>**Right HC-SR04:** `TRIG -> D9`, `ECHO -> D10`.<br/>**Motors (`3V`):** `D5` & `D11` PWM -> `1kΩ` -> `2N2222` NPN low-side driver (`Emitter -> GND`, `Collector -> Motor (-)`), with **`1N4007` flyback diodes** antiparallel across each motor. | [Cirkit Project](https://app.cirkitdesigner.com/project/30e3754c-f77a-403a-ad19-511b388acd45)<br/>[`wearable_jacket.ckt`](hardware/schematics/wearable_jacket.ckt) |
+| **3. Smart Eyeglasses**<br/>*(ESP32-CAM Vision)* | <img src="docs/assets/smart_eyeglasses_esp32cam_schematic.png" alt="Smart Eyeglasses ESP32-CAM Cirkit Designer Schematic" width="420"/> | **Power:** `9V` battery barrel input -> `MB102` (`5V` rail) -> `ESP32-CAM 5V` & `GND` pins.<br/>**Field power note:** Peak Wi-Fi streaming bursts draw `300–500 mA`; use a regulated `5V / 2A` USB power bank for field sessions. | [Cirkit Project](https://app.cirkitdesigner.com/project/2e0b42a8-3d44-4e20-b470-a11f2e5ccdb5)<br/>[`smart_eyeglasses_esp32cam.ckt`](hardware/schematics/smart_eyeglasses_esp32cam.ckt) |
 
 ### Five-Region Navigation & Monocular Distance Estimation
 
@@ -127,19 +145,22 @@ From [`notebooks/latest.ipynb`](notebooks/latest.ipynb) (`YOLOv5su` fused, `20` 
 - **Vision & Inference:** Ultralytics (`YOLOv5su`, `YOLOv8n`, `YOLOv11n`), PyTorch, OpenCV
 - **Backend & Real-Time Streaming:** FastAPI, Uvicorn, WebSockets, Python-dotenv
 - **Emergency Notifications:** Twilio Programmable SMS & Voice REST API
-- **Embedded Firmware:** Arduino C++ for ESP32-CAM (`OV2640`, `esp32cam`, `WebServer`) & ESP32 DevKit (`WebSocketsServer`)
+- **Embedded Firmware:** Arduino C++ for ESP32-CAM (`OV2640`, `esp32cam`, `WebServer`), ESP32-WROOM-32 (`WebSocketsServer`), and Arduino Nano (`HC-SR04` ultrasonic ranging + PWM haptic drivers)
+- **Hardware CAD:** Cirkit Designer editable `.ckt` projects (`hardware/schematics/`) & high-resolution orthogonal wiring diagrams
 - **Desktop Prototype & TTS:** OpenCV DNN (`MobileNet-SSD` baseline), `pyttsx3` offline speech synthesis, HTML5 MJPEG viewer
 
 ---
 
 ## Quickstart & Reproducibility
 
-### 1. Flash ESP32 Firmware
+### 1. Flash Embedded Firmware
 
 1. **Camera Streamer (`firmware/esp32_cam_http/`):**
    Copy `secrets.h.example` to `secrets.h`, fill in your Wi-Fi credentials, and flash [`esp32_cam_http.ino`](firmware/esp32_cam_http/esp32_cam_http.ino) to an AI-Thinker ESP32-CAM. Note the serial-printed `/cam-hi.jpg` IP.
-2. **Wearable Tilt/Panic Node (`firmware/wearable_alert/`):**
-   Copy `secrets.h.example` to `secrets.h`, configure Wi-Fi, and flash [`wearable_alert.ino`](firmware/wearable_alert/wearable_alert.ino) to an ESP32 DevKit wired with the tilt switch (`GPIO 27`), panic button (`GPIO 13`), immediate LED (`GPIO 12`), and delayed LED (`GPIO 14`).
+2. **Smart Walking Stick / Alert Node (`firmware/wearable_alert/`):**
+   Copy `secrets.h.example` to `secrets.h`, configure Wi-Fi, and flash [`wearable_alert.ino`](firmware/wearable_alert/wearable_alert.ino) to an ESP32-WROOM-32 wired per [`smart_walking_stick.ckt`](hardware/schematics/smart_walking_stick.ckt) (adjust `tiltPin` to `21` for the cane build or `27` for the bench build).
+3. **Wearable Haptic Jacket (`firmware/haptic_jacket/`):**
+   Flash [`haptic_jacket.ino`](firmware/haptic_jacket/haptic_jacket.ino) to an Arduino Nano wired to the dual `HC-SR04` sensors and `2N2222` motor driver stages per [`wearable_jacket.ckt`](hardware/schematics/wearable_jacket.ckt).
 
 ### 2. Run the FastAPI WebSocket & Emergency Server
 
@@ -186,9 +207,17 @@ empower-vision/
 │   ├── esp32_cam_http/
 │   │   ├── esp32_cam_http.ino               # AI-Thinker ESP32-CAM HTTP JPEG server (/cam-lo.jpg, /cam-hi.jpg)
 │   │   └── secrets.h.example                # Wi-Fi credential template
+│   ├── haptic_jacket/
+│   │   └── haptic_jacket.ino                # Arduino Nano dual HC-SR04 -> PWM motor driver firmware
 │   └── wearable_alert/
 │       ├── wearable_alert.ino               # ESP32 DevKit tilt switch + panic button WebSocket broadcaster
 │       └── secrets.h.example                # Wi-Fi credential template
+├── hardware/
+│   └── schematics/
+│       ├── smart_walking_stick.ckt          # Editable Cirkit Designer project (Smart Walking Stick)
+│       ├── wearable_jacket.ckt              # Editable Cirkit Designer project (Wearable Haptic Jacket)
+│       ├── smart_eyeglasses_esp32cam.ckt    # Editable Cirkit Designer project (ESP32-CAM Vision Unit)
+│       └── README.md                        # Pinout verification, electrical safety notes, & SVG export guide
 ├── desktop_prototype/
 │   ├── custom_yolo_implementation.py        # 5-region OpenCV visualizer + pyttsx3 offline TTS
 │   ├── object_detection.py                  # Early MobileNet-SSD COCO baseline prototype
@@ -205,10 +234,12 @@ empower-vision/
 │   ├── latest.ipynb                         # YOLOv5su Ultralytics HUB training & T4 validation logs
 │   ├── final.ipynb                          # CPU video inference, 5-region logic, and audio generation
 │   └── distance.ipynb                       # Segmentation & pinhole distance estimation experiments
-├── docs/assets/                             # Hardware photos, extracted report figures, charts, & GIFs
+├── docs/assets/                             # Hardware photos, Cirkit schematics, comparison montage, charts, & GIFs
 ├── .gitignore                               # Excludes secrets, virtualenvs, weights (.pt), datasets, raw .mp4
 └── LICENSE                                  # MIT License
 ```
+
+Pre-trained YOLO weights (`bestv11.pt`, `bestv5.pt`, `yolo11ndown.pt`, `yolov11nmod.pt`) and the Cirkit Designer schematic walkthrough video (`empower_vision_cirkit_montage.mp4`) are attached to the [`v1.0.0` GitHub Release](https://github.com/nathnael-desta/empower-vision/releases/tag/v1.0.0).
 
 ---
 

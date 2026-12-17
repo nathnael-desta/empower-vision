@@ -26,6 +26,10 @@ void onWebSocketEvent(uint8_t num,
   }
 }
 
+// Pin mapping note:
+// - Bench breadboard prototype (default below): tiltPin = 27, immediate indicator = 12, delayed indicator = 14, SOS button = 13
+// - Cane-mounted Smart Walking Stick schematic (hardware/schematics/smart_walking_stick.ckt):
+//   tiltPin = 21 (SW-520D, INPUT_PULLUP), Piezo Buzzer = 12, Status LED + 220R = 14, SOS Push Button (10k pull-down) = 13
 const int tiltPin = 27;
 const int immediateLEDPin = 12;
 const int delayedLEDPin = 14;
