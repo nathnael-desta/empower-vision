@@ -3,9 +3,16 @@
 **An edge-to-cloud assistive vision and wearable safety system for visually impaired pedestrians, pairing an ESP32-CAM OV2640 stream with YOLO obstacle detection, five-region monocular distance estimation, WebSocket audio navigation cues, an Arduino Nano dual-ultrasonic haptic jacket, and an ESP32 cane tilt/SOS Twilio alert unit.**
 
 <p align="center">
-  <img src="docs/assets/demo-ethiopian-sidewalk.gif" alt="Real-time 5-region sidewalk obstacle detection and navigation cue demo" width="58%" />
-  <img src="docs/assets/hardware-bench-setup.jpg" alt="Hardware bench prototype with ESP32-CAM, breadboard alert circuit, and ESP32 DevKit" width="38%" />
+  <img src="docs/assets/demo-esp32cam-5kilo.gif" alt="Latest ESP32-CAM 800x600 field run on 5-Kilo sidewalk detecting hole, step, pole, person, and car with navigation cues" width="49%" />
+  <img src="docs/assets/demo-sidewalk-holes.gif" alt="Sidewalk ground hole, step, pedestrian, and vehicle detection with Obstacle ahead, stop! decision" width="49%" />
 </p>
+
+<p align="center">
+  <img src="docs/assets/hardware-bench-setup.jpg" alt="Hardware bench prototype with ESP32-CAM, breadboard alert circuit, and ESP32 DevKit" width="52%" />
+  <img src="docs/assets/esp32cam-live-stream-fps.png" alt="Live ESP32-CAM OV2640 HTTP stream running 5-region YOLO at 3.05 Avg FPS (Go left!, person: 5.07m)" width="26%" />
+</p>
+
+> **Full-length demo videos:** Watch or download the unclipped `.mp4` recordings — [`esp32cam_5kilo2nd_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_5kilo2nd_demo.mp4) (`94.9s`, `800×600` June 15, 2025 field run), [`esp32cam_sidewalk_take2_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_sidewalk_take2_demo.mp4) (`108.9s`, `800×600` June 14, 2025 sidewalk run), and [`sidewalk_obstacle_decision_720p.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/sidewalk_obstacle_decision_720p.mp4) (`66.9s`, `1280×720` sidewalk holes & obstacle demo) — on the [`v1.0.0` GitHub Release](https://github.com/nathnael-desta/empower-vision/releases/tag/v1.0.0).
 
 ---
 
@@ -77,11 +84,16 @@ All three subsystems were modeled in Cirkit Designer to match the physical bread
 | **2. Wearable Haptic Jacket**<br/>*(Obstacle Avoidance)* | <img src="docs/assets/wearable_jacket_schematic.png" alt="Wearable Haptic Jacket Arduino Nano Cirkit Designer Schematic" width="420"/> | **Left HC-SR04:** `TRIG -> D3`, `ECHO -> D4`.<br/>**Right HC-SR04:** `TRIG -> D9`, `ECHO -> D10`.<br/>**Motors (`3V`):** `D5` & `D11` PWM -> `1kΩ` -> `2N2222` NPN low-side driver (`Emitter -> GND`, `Collector -> Motor (-)`), with **`1N4007` flyback diodes** antiparallel across each motor. | [Cirkit Project](https://app.cirkitdesigner.com/project/30e3754c-f77a-403a-ad19-511b388acd45)<br/>[`wearable_jacket.ckt`](hardware/schematics/wearable_jacket.ckt) |
 | **3. Smart Eyeglasses**<br/>*(ESP32-CAM Vision)* | <img src="docs/assets/smart_eyeglasses_esp32cam_schematic.png" alt="Smart Eyeglasses ESP32-CAM Cirkit Designer Schematic" width="420"/> | **Power:** `9V` battery barrel input -> `MB102` (`5V` rail) -> `ESP32-CAM 5V` & `GND` pins.<br/>**Field power note:** Peak Wi-Fi streaming bursts draw `300–500 mA`; use a regulated `5V / 2A` USB power bank for field sessions. | [Cirkit Project](https://app.cirkitdesigner.com/project/2e0b42a8-3d44-4e20-b470-a11f2e5ccdb5)<br/>[`smart_eyeglasses_esp32cam.ckt`](hardware/schematics/smart_eyeglasses_esp32cam.ckt) |
 
-### Five-Region Navigation & Monocular Distance Estimation
+### Five-Region Navigation, Live ESP32-CAM Stream & Monocular Distance Estimation
 
 <p align="center">
+  <img src="docs/assets/demo-ethiopian-sidewalk.gif" alt="Real-time 5-region sidewalk obstacle detection and navigation cue demo" width="49%" />
   <img src="docs/assets/demo-five-region-navigation.gif" alt="Five-region navigation debug overlay switching between Path is clear and Move left or right" width="49%" />
-  <img src="docs/assets/five-region-decision.png" alt="Five-region bounding box partitioning issuing Go right decision around bollards and pedestrians" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/assets/esp32cam-live-capture.png" alt="Live ESP32-CAM OV2640 detection capture recognizing person and cell phone" width="29%" />
+  <img src="docs/assets/five-region-decision.png" alt="Five-region bounding box partitioning issuing Go right decision around bollards and pedestrians" width="66%" />
 </p>
 
 <p align="center">
@@ -239,7 +251,7 @@ empower-vision/
 └── LICENSE                                  # MIT License
 ```
 
-Pre-trained YOLO weights (`bestv11.pt`, `bestv5.pt`, `yolo11ndown.pt`, `yolov11nmod.pt`) and the Cirkit Designer schematic walkthrough video (`empower_vision_cirkit_montage.mp4`) are attached to the [`v1.0.0` GitHub Release](https://github.com/nathnael-desta/empower-vision/releases/tag/v1.0.0).
+Pre-trained YOLO weights (`bestv11.pt`, `bestv5.pt`, `yolo11ndown.pt`, `yolov11nmod.pt`), full-length ESP32-CAM & sidewalk obstacle detection demo videos (`esp32cam_5kilo2nd_demo.mp4`, `esp32cam_sidewalk_take2_demo.mp4`, `sidewalk_obstacle_decision_720p.mp4`), and the Cirkit Designer schematic walkthrough video (`empower_vision_cirkit_montage.mp4`) are attached to the [`v1.0.0` GitHub Release](https://github.com/nathnael-desta/empower-vision/releases/tag/v1.0.0).
 
 ---
 
