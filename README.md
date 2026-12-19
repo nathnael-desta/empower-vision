@@ -2,10 +2,10 @@
 
 **An edge-to-cloud assistive vision and wearable safety system for visually impaired pedestrians, pairing an ESP32-CAM OV2640 stream with YOLO obstacle detection, five-region monocular distance estimation, WebSocket audio navigation cues, an Arduino Nano dual-ultrasonic haptic jacket, and an ESP32 cane tilt/SOS Twilio alert unit.**
 
-| Live ESP32-CAM Field Detection (`5kilo.mp4`) | Complete 3-Subsystem Wearable Hardware & CAD |
+| Live ESP32-CAM Field Demo (`5kilo.mp4`) | Ground Hole Alert Frame (`800×600` OV2640) |
 | :---: | :---: |
-| <img src="docs/assets/demo-5kilo-holes.gif" alt="ESP32-CAM 800x600 live sidewalk run detecting open ground holes and issuing right! hole in path. navigation cues" width="460" /> | <img src="docs/assets/hardware-vs-schematic-montage.png" alt="Physical wearable hardware prototypes and orthogonal Cirkit Designer schematics for all three Empower Vision subsystems" width="460" /> |
-| *5-Kilo field walk (`800×600` OV2640): open trench `hole` detection + `"right! hole in path."`* | *Cane fall/SOS stick, ultrasonic haptic jacket, and ESP32-CAM vision unit + Cirkit `.ckt` CAD* |
+| <img src="docs/assets/demo-5kilo-holes.gif" alt="ESP32-CAM 800x600 live sidewalk run detecting open ground holes and issuing right! hole in path. navigation cues" width="430" /> | <img src="docs/assets/esp32cam-5kilo-hole-alert.jpg" alt="ESP32-CAM frame showing open sidewalk holes boxed with right! hole in path. prompt" width="430" /> |
+| *Live 5-Kilo walk (`800×600`): detects ground `hole`s, `pole`s, `person`, `car`* | *Center-zone `hole` hazard boxed (`"right! hole in path."`)* |
 
 > **Full-length demo videos ([`v1.0.0` Release](https://github.com/nathnael-desta/empower-vision/releases/tag/v1.0.0)):** [`esp32cam_5kilo_final_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_5kilo_final_demo.mp4) (`5kilo.mp4`, `108.9s`, `800×600` — open sidewalk `hole` + `"right! hole in path."`), [`esp32cam_5kilo2nd_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_5kilo2nd_demo.mp4) (`94.9s`, `800×600` — `hole`, `step`, `pole`, `rock`, `car`), [`esp32cam_sidewalk_take2_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_sidewalk_take2_demo.mp4) (`108.9s`, `800×600`), and [`sidewalk_obstacle_decision_720p.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/sidewalk_obstacle_decision_720p.mp4) (`66.9s`, `1280×720`).
 
@@ -91,10 +91,10 @@ All three subsystems were modeled in Cirkit Designer to match the physical bread
 | <img src="docs/assets/demo-ethiopian-sidewalk.gif" alt="Real-time 5-region sidewalk obstacle detection and navigation cue demo" width="430" /> | <img src="docs/assets/demo-five-region-navigation.gif" alt="Five-region navigation debug overlay switching between Path is clear and Move left or right" width="430" /> |
 | *Sidewalk pedestrian and parked-car zone monitoring* | *High-density crowd zone clearing (`"Path is clear!"` / `"Move left or right!"`)* |
 
-| Sidewalk Hole Alert (`5kilo.mp4`) | Campus Distance Estimation | 5-Region Partitioning Logic |
+| Live ESP32-CAM Detection Capture | Campus Distance Estimation | 5-Region Partitioning Logic |
 | :---: | :---: | :---: |
-| <img src="docs/assets/esp32cam-5kilo-hole-alert.jpg" alt="ESP32-CAM frame showing open sidewalk holes boxed with right! hole in path. prompt" width="285" /> | <img src="docs/assets/campus-distance-result.jpg" alt="Campus multi-person pinhole distance estimation output" width="285" /> | <img src="docs/assets/five-region-decision.png" alt="Five-region bounding box partitioning issuing Go right decision around bollards and pedestrians" width="285" /> |
-| *Open trench `hole` boxes (`"right! hole in path."`)* | *Multi-person monocular depth (`1.37m`–`12.62m`)* | *Five `160px` zones around bollards & pedestrians* |
+| <img src="docs/assets/esp32cam-live-capture.png" alt="Live ESP32-CAM OV2640 detection capture recognizing person and cell phone" width="220" /> | <img src="docs/assets/campus-distance-result.jpg" alt="Campus multi-person pinhole distance estimation output" width="320" /> | <img src="docs/assets/five-region-decision.png" alt="Five-region bounding box partitioning issuing Go right decision around bollards and pedestrians" width="320" /> |
+| *OV2640 stream (`person` + `cell phone`)* | *Multi-person monocular depth (`1.37m`–`12.62m`)* | *Five `160px` zones around bollards & pedestrians* |
 
 | Live ESP32-CAM `/cam-hi.jpg` (`3.05 FPS`) | Pinhole Distance Model | Step & Drain Grate Detection |
 | :---: | :---: | :---: |
