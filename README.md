@@ -2,17 +2,12 @@
 
 **An edge-to-cloud assistive vision and wearable safety system for visually impaired pedestrians, pairing an ESP32-CAM OV2640 stream with YOLO obstacle detection, five-region monocular distance estimation, WebSocket audio navigation cues, an Arduino Nano dual-ultrasonic haptic jacket, and an ESP32 cane tilt/SOS Twilio alert unit.**
 
-<p align="center">
-  <img src="docs/assets/demo-esp32cam-5kilo.gif" alt="Latest ESP32-CAM 800x600 field run on 5-Kilo sidewalk detecting hole, step, pole, person, and car with navigation cues" width="49%" />
-  <img src="docs/assets/demo-sidewalk-holes.gif" alt="Sidewalk ground hole, step, pedestrian, and vehicle detection with Obstacle ahead, stop! decision" width="49%" />
-</p>
+| Live ESP32-CAM Field Detection (`5kilo.mp4`) | Complete 3-Subsystem Wearable Hardware & CAD |
+| :---: | :---: |
+| <img src="docs/assets/demo-5kilo-holes.gif" alt="ESP32-CAM 800x600 live sidewalk run detecting open ground holes and issuing right! hole in path. navigation cues" width="460" /> | <img src="docs/assets/hardware-vs-schematic-montage.png" alt="Physical wearable hardware prototypes and orthogonal Cirkit Designer schematics for all three Empower Vision subsystems" width="460" /> |
+| *5-Kilo field walk (`800×600` OV2640): open trench `hole` detection + `"right! hole in path."`* | *Cane fall/SOS stick, ultrasonic haptic jacket, and ESP32-CAM vision unit + Cirkit `.ckt` CAD* |
 
-<p align="center">
-  <img src="docs/assets/hardware-bench-setup.jpg" alt="Hardware bench prototype with ESP32-CAM, breadboard alert circuit, and ESP32 DevKit" width="52%" />
-  <img src="docs/assets/esp32cam-live-stream-fps.png" alt="Live ESP32-CAM OV2640 HTTP stream running 5-region YOLO at 3.05 Avg FPS (Go left!, person: 5.07m)" width="26%" />
-</p>
-
-> **Full-length demo videos:** Watch or download the unclipped `.mp4` recordings — [`esp32cam_5kilo2nd_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_5kilo2nd_demo.mp4) (`94.9s`, `800×600` June 15, 2025 field run), [`esp32cam_sidewalk_take2_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_sidewalk_take2_demo.mp4) (`108.9s`, `800×600` June 14, 2025 sidewalk run), and [`sidewalk_obstacle_decision_720p.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/sidewalk_obstacle_decision_720p.mp4) (`66.9s`, `1280×720` sidewalk holes & obstacle demo) — on the [`v1.0.0` GitHub Release](https://github.com/nathnael-desta/empower-vision/releases/tag/v1.0.0).
+> **Full-length demo videos ([`v1.0.0` Release](https://github.com/nathnael-desta/empower-vision/releases/tag/v1.0.0)):** [`esp32cam_5kilo_final_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_5kilo_final_demo.mp4) (`5kilo.mp4`, `108.9s`, `800×600` — open sidewalk `hole` + `"right! hole in path."`), [`esp32cam_5kilo2nd_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_5kilo2nd_demo.mp4) (`94.9s`, `800×600` — `hole`, `step`, `pole`, `rock`, `car`), [`esp32cam_sidewalk_take2_demo.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/esp32cam_sidewalk_take2_demo.mp4) (`108.9s`, `800×600`), and [`sidewalk_obstacle_decision_720p.mp4`](https://github.com/nathnael-desta/empower-vision/releases/download/v1.0.0/sidewalk_obstacle_decision_720p.mp4) (`66.9s`, `1280×720`).
 
 ---
 
@@ -86,24 +81,24 @@ All three subsystems were modeled in Cirkit Designer to match the physical bread
 
 ### Five-Region Navigation, Live ESP32-CAM Stream & Monocular Distance Estimation
 
-<p align="center">
-  <img src="docs/assets/demo-ethiopian-sidewalk.gif" alt="Real-time 5-region sidewalk obstacle detection and navigation cue demo" width="49%" />
-  <img src="docs/assets/demo-five-region-navigation.gif" alt="Five-region navigation debug overlay switching between Path is clear and Move left or right" width="49%" />
-</p>
+| ESP32-CAM 5-Kilo Street Walk (`5kilo2nd.mp4`) | Sidewalk Ground Holes & Stop Cue (`720p`) |
+| :---: | :---: |
+| <img src="docs/assets/demo-esp32cam-5kilo.gif" alt="ESP32-CAM 800x600 walk detecting hole, step, pole, person, and car" width="430" /> | <img src="docs/assets/demo-sidewalk-holes.gif" alt="Sidewalk hole, step, pedestrian, and vehicle detection with Obstacle ahead, stop! cue" width="430" /> |
+| *`hole`, `step`, `pole`, `person`, and `car` tracking with dynamic turn cues* | *Ground `hole` hazards boxed on tiled sidewalk (`"Obstacle ahead, stop!"`)* |
 
-<p align="center">
-  <img src="docs/assets/esp32cam-live-capture.png" alt="Live ESP32-CAM OV2640 detection capture recognizing person and cell phone" width="29%" />
-  <img src="docs/assets/five-region-decision.png" alt="Five-region bounding box partitioning issuing Go right decision around bollards and pedestrians" width="66%" />
-</p>
+| Initial Ethiopian Sidewalk Run | Five-Region Urban Debug Overlay |
+| :---: | :---: |
+| <img src="docs/assets/demo-ethiopian-sidewalk.gif" alt="Real-time 5-region sidewalk obstacle detection and navigation cue demo" width="430" /> | <img src="docs/assets/demo-five-region-navigation.gif" alt="Five-region navigation debug overlay switching between Path is clear and Move left or right" width="430" /> |
+| *Sidewalk pedestrian and parked-car zone monitoring* | *High-density crowd zone clearing (`"Path is clear!"` / `"Move left or right!"`)* |
 
-<p align="center">
-  <img src="docs/assets/pinhole-distance-geometry.png" alt="Pinhole camera geometry formula Hc/Dc = Ha/Da" width="49%" />
-  <img src="docs/assets/campus-distance-result.jpg" alt="Campus multi-person pinhole distance estimation output" width="49%" />
-</p>
+| Sidewalk Hole Alert (`5kilo.mp4`) | Campus Distance Estimation | 5-Region Partitioning Logic |
+| :---: | :---: | :---: |
+| <img src="docs/assets/esp32cam-5kilo-hole-alert.jpg" alt="ESP32-CAM frame showing open sidewalk holes boxed with right! hole in path. prompt" width="285" /> | <img src="docs/assets/campus-distance-result.jpg" alt="Campus multi-person pinhole distance estimation output" width="285" /> | <img src="docs/assets/five-region-decision.png" alt="Five-region bounding box partitioning issuing Go right decision around bollards and pedestrians" width="285" /> |
+| *Open trench `hole` boxes (`"right! hole in path."`)* | *Multi-person monocular depth (`1.37m`–`12.62m`)* | *Five `160px` zones around bollards & pedestrians* |
 
-<p align="center">
-  <img src="docs/assets/detection-hole-step.png" alt="Sidewalk curb step (0.56) and drainage grate hole (0.62) hazard detection" width="60%" />
-</p>
+| Live ESP32-CAM `/cam-hi.jpg` (`3.05 FPS`) | Pinhole Distance Model | Step & Drain Grate Detection |
+| :---: | :---: | :---: |
+| <img src="docs/assets/esp32cam-live-stream-fps.png" alt="Live ESP32-CAM OV2640 HTTP stream running 5-region YOLO at 3.05 Avg FPS" width="220" /> | <img src="docs/assets/pinhole-distance-geometry.png" alt="Pinhole camera geometry formula Hc/Dc = Ha/Da" width="320" /> | <img src="docs/assets/detection-hole-step.png" alt="Sidewalk curb step (0.56) and drainage grate hole (0.62) hazard detection" width="320" /> |
 
 ---
 
@@ -251,7 +246,7 @@ empower-vision/
 └── LICENSE                                  # MIT License
 ```
 
-Pre-trained YOLO weights (`bestv11.pt`, `bestv5.pt`, `yolo11ndown.pt`, `yolov11nmod.pt`), full-length ESP32-CAM & sidewalk obstacle detection demo videos (`esp32cam_5kilo2nd_demo.mp4`, `esp32cam_sidewalk_take2_demo.mp4`, `sidewalk_obstacle_decision_720p.mp4`), and the Cirkit Designer schematic walkthrough video (`empower_vision_cirkit_montage.mp4`) are attached to the [`v1.0.0` GitHub Release](https://github.com/nathnael-desta/empower-vision/releases/tag/v1.0.0).
+Pre-trained YOLO weights (`bestv11.pt`, `bestv5.pt`, `yolo11ndown.pt`, `yolov11nmod.pt`), full-length ESP32-CAM & sidewalk obstacle detection demo videos (`esp32cam_5kilo_final_demo.mp4`, `esp32cam_5kilo2nd_demo.mp4`, `esp32cam_sidewalk_take2_demo.mp4`, `sidewalk_obstacle_decision_720p.mp4`), and the Cirkit Designer schematic walkthrough video (`empower_vision_cirkit_montage.mp4`) are attached to the [`v1.0.0` GitHub Release](https://github.com/nathnael-desta/empower-vision/releases/tag/v1.0.0).
 
 ---
 
