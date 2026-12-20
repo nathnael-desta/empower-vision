@@ -230,16 +230,16 @@ All metrics below are extracted directly from the saved PyTorch checkpoints (`we
 
 ### Checkpoint Comparison (`imgsz=640`, `100` Epochs)
 
-| Model Architecture | Checkpoint | Dataset (`nc`) | Precision | Recall | mAP@0.50 | mAP@0.50:0.95 | Size |
+| Model | Checkpoint | Dataset (`nc`) | P | R | mAP50 | mAP50–95 | Size |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: |
-| **YOLOv5su** | `bestv5.pt` (`best (2).pt`) | Jan 25 (`30`) | `0.715` (`0.717` fused) | `0.446` | **`0.542`** | **`0.292`** | `18.5 MB` |
-| **YOLOv11n (Double-Downsampled)** | `yolo11ndown.pt` | Jan 25 Downsampled (`30`) | `0.686` | `0.421` | `0.506` | `0.254` | `5.5 MB` |
-| **YOLOv5su (Jan 26 Run)** | `yolov5su_- - 26 january 2025.pt` | Jan 25 (`30`) | `0.818` | `0.468` | `0.496` | `0.268` | `18.5 MB` |
+| **YOLOv5su** | `bestv5.pt` | Jan 25 (`30`) | `0.715` (`0.717` fused) | `0.446` | **`0.542`** | **`0.292`** | `18.5 MB` |
+| **YOLOv11n (Downsampled)** | `yolo11ndown.pt` | Jan 25 Down (`30`) | `0.686` | `0.421` | `0.506` | `0.254` | `5.5 MB` |
+| **YOLOv5su (Jan 26)** | `yolov5su_- - 26 january 2025.pt` | Jan 25 (`30`) | `0.818` | `0.468` | `0.496` | `0.268` | `18.5 MB` |
 | **YOLOv8n** | `bestv8n.pt` | Jan 25 (`30`) | `0.309` | `0.389` | `0.434` | `0.232` | `6.3 MB` |
 | **YOLOv5n6u** | `bestv5w.pt` | Jan 25 (`30`) | `0.710` | `0.306` | `0.414` | `0.243` | `8.6 MB` |
 | **YOLOv11n** | `bestv11n.pt` | Jan 25 (`30`) | `0.248` | `0.388` | `0.405` | `0.241` | `5.5 MB` |
-| **YOLOv11n (Cleaned 12-Class)** | `yolov11nmod.pt` | June 2025 Cleaned (`12`) | `0.748` | `0.464` | `0.499` | `0.275` | `5.5 MB` |
-| **YOLOv11n (Traffic/Road Mod)** | `bestv11.pt` | Extended (`33`) | `0.678` | `0.546` | `0.628` | `0.361` | `5.5 MB` |
+| **YOLOv11n (Cleaned 12-cls)** | `yolov11nmod.pt` | June 2025 (`12`) | `0.748` | `0.464` | `0.499` | `0.275` | `5.5 MB` |
+| **YOLOv11n (Traffic/Road)** | `bestv11.pt` | Extended (`33`) | `0.678` | `0.546` | `0.628` | `0.361` | `5.5 MB` |
 
 ### Per-Class Validation & Inference Speed
 
