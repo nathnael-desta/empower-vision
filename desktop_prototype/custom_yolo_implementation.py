@@ -12,7 +12,7 @@ YOLO_MODEL_PATH = os.getenv("YOLO_MODEL_PATH", "weights/yolov11nmod.pt")
 ESP32_CAM_URL = os.getenv("ESP32_CAM_URL", "http://192.168.16.200/cam-hi.jpg")
 FOCAL_LENGTH = float(os.getenv("FOCAL_LENGTH", "800"))
 CALIBRATION_FACTOR = float(os.getenv("CALIBRATION_FACTOR", "0.9"))
-DISTANCE_THRESHOLD = float(os.getenv("DISTANCE_THRESHOLD", "40"))
+DISTANCE_THRESHOLD = float(os.getenv("DISTANCE_THRESHOLD", "5.0"))
 
 model = YOLO(YOLO_MODEL_PATH)
 
@@ -66,8 +66,8 @@ while True:
     if frame is None:
         continue
 
-    frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    results = model(frame_rgb)
+    # Ultralytics YOLO expects OpenCV BGR ndarray directly
+    results = model(frame)
 
     region_obstacles = [[] for _ in range(NUM_REGIONS)]
 

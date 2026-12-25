@@ -18,7 +18,7 @@ app = FastAPI(title="Empower Vision API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -27,7 +27,7 @@ ESP32_CAM_URL = os.getenv("ESP32_CAM_URL", "http://192.168.13.200/cam-hi.jpg")
 YOLO_MODEL_PATH = os.getenv("YOLO_MODEL_PATH", "weights/bestv11.pt")
 FOCAL_LENGTH = float(os.getenv("FOCAL_LENGTH", "800"))
 CALIBRATION_FACTOR = float(os.getenv("CALIBRATION_FACTOR", "0.7"))
-DISTANCE_THRESHOLD = float(os.getenv("DISTANCE_THRESHOLD", "40"))
+DISTANCE_THRESHOLD = float(os.getenv("DISTANCE_THRESHOLD", "5.0"))
 
 FRAME_WIDTH = int(os.getenv("FRAME_WIDTH", "800"))
 FRAME_HEIGHT = int(os.getenv("FRAME_HEIGHT", "600"))
@@ -90,8 +90,8 @@ async def websocket_predict(websocket: WebSocket):
                 await asyncio.sleep(0.1)
                 continue
 
-            frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            results = model(frame_rgb)
+            # Ultralytics YOLO expects OpenCV BGR ndarray directly
+            results = model(frame)
 
             region_obstacles = [[] for _ in range(NUM_REGIONS)]
             region_labels = [[] for _ in range(NUM_REGIONS)]
